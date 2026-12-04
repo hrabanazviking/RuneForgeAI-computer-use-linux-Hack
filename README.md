@@ -20,19 +20,19 @@
 
 ## Quick start
 
-Pick the setup that matches your agent or shell workflow:
+npm still serves 0.7.64. Until npm publishing is fixed, install 0.7.67 with `cargo install --locked computer-use-linux` or download the binaries for your architecture from [GitHub Releases](https://github.com/agent-sh/computer-use-linux/releases/latest). The Claude Code and Codex plugins below also use the GitHub release.
 
 | Host / workflow | Install command |
 | --- | --- |
 | **Claude Code** (plugin + skill) | `claude plugin marketplace add agent-sh/computer-use-linux && claude plugin install computer-use-linux@computer-use-linux` |
 | **Codex CLI** (plugin + skill) | `codex plugin marketplace add agent-sh/computer-use-linux && codex plugin add computer-use-linux@computer-use-linux` |
-| **Pi Coding Agent** (native lazy-loaded tools) | `pi install npm:@agent-sh/computer-use-linux` |
-| **Hermes Agent** (CLI + skill + MCP server) | `npm install -g @agent-sh/computer-use-linux && hermes skills tap add agent-sh/computer-use-linux && hermes skills install agent-sh/computer-use-linux/computer-use-linux && hermes mcp add computer-use-linux --command computer-use-linux --args mcp` |
-| **CLI + any stdio MCP client** (npm) | `npm install -g @agent-sh/computer-use-linux` |
+| **Pi Coding Agent** (native lazy-loaded tools) | `pi install git:github.com/agent-sh/computer-use-linux@v0.7.67` |
+| **Hermes Agent** (CLI + skill + MCP server) | `cargo install --locked computer-use-linux && hermes skills tap add agent-sh/computer-use-linux && hermes skills install agent-sh/computer-use-linux/computer-use-linux && hermes mcp add computer-use-linux --command computer-use-linux --args mcp` |
+| **CLI + any stdio MCP client** (prebuilt) | Download the binaries for your architecture from [GitHub Releases](https://github.com/agent-sh/computer-use-linux/releases/latest) and follow [Option D](#option-d-prebuilt-binaries). |
 | **CLI + system setup from source** | `git clone https://github.com/agent-sh/computer-use-linux && cd computer-use-linux && ./install.sh` |
 | **Rust crate (`crates.io`)** | `cargo install computer-use-linux` |
 
-Verify desktop readiness from the shell (after installing the CLI on `PATH` via `npm install -g @agent-sh/computer-use-linux`, `./install.sh`, or `cargo install computer-use-linux`):
+Verify desktop readiness from the shell (after installing the CLI on `PATH` via the release binaries, `./install.sh`, or `cargo install --locked computer-use-linux`):
 
 ```bash
 computer-use-linux doctor | jq .readiness
@@ -324,7 +324,7 @@ computer-use-linux setup-window-targeting     # GNOME Shell extension
 
 ### Option C: npm wrapper (binary download)
 
-Good for users who already have Node.js and want a no-Rust install. The npm package downloads and verifies the matching `computer-use-linux`, `computer-use-linux-cosmic`, and `computer-use-linux-indicator` binaries during install, or on first launch when npm skipped the install script (npm 12 does for scripts it was not told to allow). The wrapper wires `COMPUTER_USE_LINUX_COSMIC_HELPER` and `COMPUTER_USE_LINUX_INDICATOR_BIN` to the bundled helpers automatically.
+The npm wrapper currently installs 0.7.64. For 0.7.67, use the prebuilt binaries in Option D until npm publishing resumes. The npm package downloads and verifies the matching `computer-use-linux`, `computer-use-linux-cosmic`, and `computer-use-linux-indicator` binaries during install, or on first launch when npm skipped the install script (npm 12 does for scripts it was not told to allow). The wrapper wires `COMPUTER_USE_LINUX_COSMIC_HELPER` and `COMPUTER_USE_LINUX_INDICATOR_BIN` to the bundled helpers automatically.
 
 ```bash
 npm install -g @agent-sh/computer-use-linux
@@ -341,15 +341,20 @@ The `-gnu` builds need glibc 2.28 or newer; the `-musl` builds (`target=x86_64-u
 - Latest release: <https://github.com/agent-sh/computer-use-linux/releases/latest>
 
 ```bash
-target=x86_64-unknown-linux-gnu
-base=https://github.com/agent-sh/computer-use-linux/releases/latest/download
-for binary in computer-use-linux computer-use-linux-cosmic computer-use-linux-indicator; do
-  asset="$binary-$target"
-  curl -L -O "$base/$asset"
-  curl -L -O "$base/$asset.sha256"
-  sha256sum -c "$asset.sha256"
-  install -D -m 0755 "$asset" "$HOME/.local/bin/$binary"
-done
+(
+  set -e
+  target=x86_64-unknown-linux-gnu
+  base=https://github.com/agent-sh/computer-use-linux/releases/download/v0.7.67
+  for binary in computer-use-linux computer-use-linux-cosmic computer-use-linux-indicator; do
+    asset="$binary-$target"
+    curl -fsSLO "$base/$asset"
+    curl -fsSLO "$base/$asset.sha256"
+    sha256sum -c "$asset.sha256"
+  done
+  for binary in computer-use-linux computer-use-linux-cosmic computer-use-linux-indicator; do
+    install -D -m 0755 "$binary-$target" "$HOME/.local/bin/$binary"
+  done
+)
 ```
 
 You will still need AT-SPI enabled (`computer-use-linux setup`) and one input backend reported ready by `doctor` (start `ydotoold` only when using the ydotool fallback).
@@ -474,10 +479,10 @@ Restart Claude Desktop. The tools should appear in the tools list.
 ### Pi Coding Agent
 
 ```bash
-pi install npm:@agent-sh/computer-use-linux
+pi install git:github.com/agent-sh/computer-use-linux@v0.7.67
 ```
 
-Restart Pi or run `/reload`. The package exposes one small loader initially;
+Keep the tagged Git source above when reinstalling or migrating an existing Pi package while npm publishing is blocked. Restart Pi or run `/reload`. The package exposes one small loader initially;
 the real tools keep their upstream schemas and are enabled only when Computer
 Use is needed:
 

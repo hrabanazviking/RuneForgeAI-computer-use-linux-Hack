@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.67] - 2026-12-02
+
+### Security
+
+- Update the Pi development dependency `ws` to 8.23.1 for GHSA-37g9-w4hg-h9qr.
+
+- Update the Pi and schema-check dependencies to minimatch 11.0.10 (GHSA-cf2h-pxjq-68xw) and cross-spawn 7.1.2 (GHSA-ghv9-86vm-4v8m), both pinned exactly by the Pi agent packages and so forced through `overrides`. The bundled MCP client carries cross-spawn and is regenerated.
+
+### Fixed
+
+- `type_text` through RemoteDesktop portal keysyms (GNOME Wayland and other portal sessions) sends a newline as Return instead of Linefeed, which text widgets ignore, so line breaks no longer vanish from the typed text. A CRLF pair types one Return, as on the X11 route. The X11 route had the same fault ([#247](https://github.com/agent-sh/computer-use-linux/issues/247)) ([#533](https://github.com/agent-sh/computer-use-linux/issues/533)).
+
 ## [0.7.66] - 2026-11-27
 
 ### Changed
@@ -1321,7 +1333,8 @@ Wayland first; X11 best effort through AT-SPI and ydotool. Validated against GNO
   status, extension status, ydotool socket readiness, and portal coverage in
   a single JSON document.
 
-[Unreleased]: https://github.com/agent-sh/computer-use-linux/compare/v0.7.66...HEAD
+[Unreleased]: https://github.com/agent-sh/computer-use-linux/compare/v0.7.67...HEAD
+[0.7.67]: https://github.com/agent-sh/computer-use-linux/compare/v0.7.66...v0.7.67
 [0.7.66]: https://github.com/agent-sh/computer-use-linux/compare/v0.7.65...v0.7.66
 [0.7.65]: https://github.com/agent-sh/computer-use-linux/compare/v0.7.64...v0.7.65
 [0.7.64]: https://github.com/agent-sh/computer-use-linux/compare/v0.7.63...v0.7.64
